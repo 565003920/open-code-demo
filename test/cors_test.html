@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS Test - Spring Boot Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .url {
+            font-weight: bold;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CORS Test - Spring Boot Demo API</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Basic CORS Test</h2>
+            <p>Test if CORS headers are properly set for cross-origin requests.</p>
+            <button onclick="testCors()">Test CORS Headers</button>
+            <div id="corsResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Fetch API Test</h2>
+            <p>Test fetching data from API endpoints using Fetch API.</p>
+            <button onclick="testFetch('/api/hello')">Test Hello Endpoint</button>
+            <button onclick="testFetch('/api/demo/mybatis/basic')">Test MyBatis Plus</button>
+            <button onclick="testFetch('/api/demo/redis/basic')">Test Redis</button>
+            <div id="fetchResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: Preflight Request Test</h2>
+            <p>Test OPTIONS preflight request (CORS).</p>
+            <button onclick="testPreflight()">Test OPTIONS Preflight</button>
+            <div id="preflightResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 4: User API Test</h2>
+            <p>Test user-related API endpoints.</p>
+            <button onclick="testUsersAPI()">Test Users API</button>
+            <div id="usersResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Current Configuration</h2>
+            <p><strong>Allowed Origins:</strong> localhost:8082, 127.0.0.1:8082, localhost:8083, 127.0.0.1:8083, localhost:3000, 127.0.0.1:3000</p>
+            <p><strong>Allowed Methods:</strong> GET, POST, PUT, DELETE, OPTIONS, PATCH, HEAD</p>
+            <p><strong>Allowed Headers:</strong> Authorization, Content-Type, Accept, X-Requested-With, Cache-Control, Origin</p>
+            <p><strong>Allow Credentials:</strong> true</p>
+            <p><strong>Max Age:</strong> 3600 seconds</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8082';
+        
+        function clearResult(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+            document.getElementById(elementId).className = 'result';
+        }
+        
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `result ${type}`;
+        }
+        
+        async function testCors() {
+            clearResult('corsResult');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hello`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include'
+                });
+                
+                const headers = {};
+                response.headers.forEach((value, key) => {
+                    headers[key] = value;
+                });
+                
+                const result = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: headers,
+                    corsHeaders: {
+                        'Access-Control-Allow-Origin': headers['access-control-allow-origin'],
+                        'Access-Control-Allow-Methods': headers['access-control-allow-methods'],
+                        'Access-Control-Allow-Headers': headers['access-control-allow-headers'],
+                        'Access-Control-Allow-Credentials': headers['access-control-allow-credentials']
+                    }
+                };
+                
+                showResult('corsResult', JSON.stringify(result, null, 2), 'success');
+            } catch (error) {
+                showResult('corsResult', `Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testFetch(endpoint) {
+            clearResult('fetchResult');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                const result = {
+                    url: `${API_BASE_URL}${endpoint}`,
+                    status: response.status,
+                    data: data
+                };
+                
+                showResult('fetchResult', JSON.stringify(result, null, 2), 'success');
+            } catch (error) {
+                showResult('fetchResult', `Error fetching ${endpoint}: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testPreflight() {
+            clearResult('preflightResult');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/users`, {
+                    method: 'OPTIONS',
+                    mode: 'cors',
+                    credentials: 'include',
+                    headers: {
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type',
+                        'Origin': window.location.origin
+                    }
+                });
+                
+                const headers = {};
+                response.headers.forEach((value, key) => {
+                    headers[key] = value;
+                });
+                
+                const result = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: headers,
+                    preflightHeaders: {
+                        'Access-Control-Allow-Origin': headers['access-control-allow-origin'],
+                        'Access-Control-Allow-Methods': headers['access-control-allow-methods'],
+                        'Access-Control-Allow-Headers': headers['access-control-allow-headers'],
+                        'Access-Control-Allow-Credentials': headers['access-control-allow-credentials'],
+                        'Access-Control-Max-Age': headers['access-control-max-age']
+                    }
+                };
+                
+                showResult('preflightResult', JSON.stringify(result, null, 2), 'success');
+            } catch (error) {
+                showResult('preflightResult', `Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testUsersAPI() {
+            clearResult('usersResult');
+            
+            try {
+                // Test GET users
+                const getResponse = await fetch(`${API_BASE_URL}/api/users`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'include'
+                });
+                
+                const users = await getResponse.json();
+                
+                const result = {
+                    getUsers: {
+                        status: getResponse.status,
+                        count: Array.isArray(users) ? users.length : 'N/A',
+                        sample: Array.isArray(users) && users.length > 0 ? users[0] : 'No users found'
+                    }
+                };
+                
+                showResult('usersResult', JSON.stringify(result, null, 2), 'success');
+            } catch (error) {
+                showResult('usersResult', `Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showResult('corsResult', 'Click "Test CORS Headers" to check CORS configuration', 'info');
+            showResult('fetchResult', 'Click any button to test API endpoints', 'info');
+            showResult('preflightResult', 'Click "Test OPTIONS Preflight" to test CORS preflight requests', 'info');
+            showResult('usersResult', 'Click "Test Users API" to test user endpoints', 'info');
+        });
+    </script>
+</body>
+</html>
