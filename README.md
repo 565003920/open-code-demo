@@ -120,9 +120,42 @@ java -jar target/demo-1.0.0.jar
 ## API接口
 
 ### 文档访问
-- `GET /swagger-ui/index.html` - Swagger UI界面（可视化API文档）
+- `GET /swagger-ui/index.html` - Swagger UI界面（可视化API文档，支持 JWT 认证）
 - `GET /v3/api-docs` - OpenAPI 3.0 JSON文档
 - `GET /api/docs` - 自定义API文档
+
+### JWT 认证说明
+本项目使用 JWT (JSON Web Token) 进行用户认证。
+
+#### 如何在 Swagger 中使用 JWT Token:
+1. **获取 Token**: 调用 `/api/auth/login` 登录获取 JWT Token
+   ```bash
+   curl -X POST "http://localhost:8082/api/auth/login?username=admin&password=admin123"
+   ```
+2. **配置 Token**: 在 Swagger UI 页面：
+   - 点击右上角的 🔓 "Authorize" 按钮
+   - 输入格式为 `Bearer {your_token}` (注意: Bearer 后面有空格)
+   - 点击 "Authorize" 确认
+   - 成功后按钮会变为锁定状态 🔒
+3. **测试 API**: 所有 API 请求会自动携带 JWT Token
+
+#### 测试账户:
+| 用户名 | 密码 | 角色 | 权限 |
+|--------|--------|------|--------|
+| admin | admin123 | ADMIN | 完全权限 |
+| user1 | user123 | USER | 普通用户权限 |
+| user2 | user123 | USER | 普通用户权限 |
+| test | user123 | USER | 普通用户权限 |
+
+#### API 权限说明:
+- **公开接口** (无需 Token): `/api/auth/**`, `/api/hello`, `/api/status`, `/api/demo/**`, `/swagger-ui/**`, `/v3/api-docs/**`
+- **需要认证**: `/api/users` (GET/POST/DELETE), `/druid/**`
+- **需要 ADMIN 角色**: `/api/users/stats`
+
+#### 注意事项:
+- JWT Token 默认有效期: 24 小时
+- Token 过期后需要重新登录获取新 Token
+- 携带错误或过期的 Token 会返回 401 或 403 错误
 
 ### 基础接口
 - `GET /hello` - 问候接口

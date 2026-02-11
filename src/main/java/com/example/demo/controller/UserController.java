@@ -5,6 +5,7 @@ import com.example.demo.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -12,6 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * 用户管理控制器
+ * 使用 Spring Security 方法级安全注解控制访问权限
+ */
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -20,9 +25,10 @@ public class UserController {
     private UserService userService;
 
     /**
-     * 创建用户
+     * 创建用户 - 需要管理员权限
      */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createUser(@RequestBody User user) {
         try {
             User createdUser = userService.createUser(user);
@@ -33,9 +39,10 @@ public class UserController {
     }
 
     /**
-     * 获取用户详情
+     * 获取用户详情 - 需要用户权限
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> getUser(@PathVariable Long id) {
         try {
             User user = userService.getUserById(id);
@@ -46,9 +53,10 @@ public class UserController {
     }
 
     /**
-     * 获取所有用户
+     * 获取所有用户 - 需要管理员权限
      */
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers() {
         List<User> users = userService.getAllUsers();
         Map<String, Object> data = new HashMap<>();
@@ -58,9 +66,10 @@ public class UserController {
     }
 
     /**
-     * 更新用户
+     * 更新用户 - 需要用户权限
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User userDetails) {
         try {
             User updatedUser = userService.updateUser(id, userDetails);
@@ -71,9 +80,10 @@ public class UserController {
     }
 
     /**
-     * 删除用户
+     * 删除用户 - 需要管理员权限
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         try {
             userService.deleteUser(id);
@@ -84,9 +94,10 @@ public class UserController {
     }
 
     /**
-     * 用户登录（演示Redis计数器）
+     * 用户登录（演示Redis计数器） - 允许所有人访问
      */
     @PostMapping("/{username}/login")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> userLogin(@PathVariable String username) {
         try {
             User user = userService.findByUsername(username);
@@ -113,9 +124,10 @@ public class UserController {
     }
 
     /**
-     * 获取用户登录统计
+     * 获取用户登录统计 - 允许所有人访问
      */
     @GetMapping("/{username}/login-stats")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> getLoginStats(@PathVariable String username) {
         Long loginCount = userService.getLoginCount(username);
         
@@ -127,9 +139,10 @@ public class UserController {
     }
 
     /**
-     * 验证会话
+     * 验证会话 - 允许所有人访问
      */
     @GetMapping("/session/{sessionId}")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> validateSession(@PathVariable String sessionId) {
         User user = userService.getUserSession(sessionId);
         if (user == null) {
@@ -140,18 +153,20 @@ public class UserController {
     }
 
     /**
-     * 用户登出
+     * 用户登出 - 允许所有人访问
      */
     @PostMapping("/session/{sessionId}/logout")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> logout(@PathVariable String sessionId) {
         userService.deleteUserSession(sessionId);
         return ResponseEntity.ok(createSuccessResponse("登出成功", null));
     }
 
     /**
-     * 用户统计信息
+     * 用户统计信息 - 需要管理员权限
      */
     @GetMapping("/stats")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getUserStats() {
         long totalUsers = userService.countUsers();
         

@@ -5,6 +5,15 @@ spring:
   application:
     name: demo
 
+  # Spring Security 配置
+  security:
+    # JWT 配置
+    jwt:
+      # JWT 密钥 - 在生产环境中应该从环境变量或配置中心读取
+      secret: ThisIsASecretKeyForJWTTokenGenerationThatMustBeLongEnoughForHS256Algorithm
+      # JWT 过期时间（毫秒） - 24小时
+      expiration: 86400000
+
   # MySQL Database Configuration with Druid
   datasource:
     druid:

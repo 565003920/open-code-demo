@@ -12,19 +12,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @TableName("users")
 @Schema(description = "用户实体类")
 public class User {
-    
+
     @TableId(type = IdType.AUTO)
     @Schema(description = "用户ID", example = "1")
     private Long id;
-    
+
     @TableField(value = "username")
     @Schema(description = "用户名", required = true, example = "john_doe")
     private String username;
-    
+
+    @TableField(value = "password")
+    @Schema(description = "密码（加密存储）", required = true, example = "$2a$10$...")
+    private String password;
+
     @TableField(value = "email")
     @Schema(description = "邮箱地址", required = true, example = "john@example.com")
     private String email;
-    
+
+    @TableField(value = "role")
+    @Schema(description = "用户角色", required = true, example = "USER")
+    private String role;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonSerialize(using = LocalDateTimeSerializer.class)
@@ -48,12 +56,28 @@ public class User {
         this.username = username;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public LocalDateTime getCreatedAt() {

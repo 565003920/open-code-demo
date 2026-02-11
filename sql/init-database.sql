@@ -13,11 +13,14 @@ USE demo_db;
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT NOT NULL AUTO_INCREMENT,
     username VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'USER',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     INDEX idx_username (username),
-    INDEX idx_email (email)
+    INDEX idx_email (email),
+    INDEX idx_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. 创建演示表（用于演示基本操作）
@@ -31,11 +34,14 @@ CREATE TABLE IF NOT EXISTS demo_table (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. 插入测试数据（可选）
-INSERT INTO users (username, email) VALUES
-('admin', 'admin@example.com'),
-('user1', 'user1@example.com'),
-('user2', 'user2@example.com'),
-('test', 'test@example.com');
+-- 密码使用 BCrypt 加密（运行 com.example.demo.security.PasswordHashGenerator 生成）
+-- admin123
+-- user123
+INSERT INTO users (username, password, email, role) VALUES
+('admin', '$2a$10$RBlST7I1.AI97opCctvy3OUry8b9zBCKjxM0G/psLV/n/OcC595hu', 'admin@example.com', 'ADMIN'),
+('user1', '$2a$10$0qMqNF/N/nHPghwkmpEFSe3/EWqJqJ2FElDy9AqeNG7HqtEQZkgfW', 'user1@example.com', 'USER'),
+('user2', '$2a$10$.rS/QxXrNKpptSp8RvevwukQEIGeVsU5FiDBgKAdM0CU3YajTfEQW', 'user2@example.com', 'USER'),
+('test', '$2a$10$mLVI1xG9/U77DT.Nhj3QEeNk/Jf/ISXgAT/DYliIfwsKOKAf6bHGK', 'test@example.com', 'USER');
 
 INSERT INTO demo_table (name, value) VALUES
 ('demo1', '测试数据1'),
